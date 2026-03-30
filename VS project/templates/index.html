@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Land Search Dehradun{% endblock %}
+
+{% block content %}
+<h2>Search for Land in Dehradun</h2>
+<form action="/search" method="post">
+    <input type="text" name="query" placeholder="Enter location or keyword (e.g., Rajpur, residential)" required>
+    <button type="submit">Search</button>
+    
+</form>
+<p>Welcome to the Land Search website for Dehradun city. Enter a location or keyword to find available land properties.</p>
+{% endblock %}

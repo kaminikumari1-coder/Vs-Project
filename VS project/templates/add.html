@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Land - Land Search Dehradun{% endblock %}
+
+{% block content %}
+<h2>Add New Land Listing</h2>
+<form id="add-form" action="/add" method="post">
+    <label for="location">Location:</label>
+    <input type="text" id="location" name="location" required><br><br>
+
+    <label for="size">Size:</label>
+    <input type="text" id="size" name="size" required><br><br>
+
+    <label for="price">Price:</label>
+    <input type="text" id="price" name="price" required><br><br>
+
+    <label for="description">Description:</label>
+    <textarea id="description" name="description" required></textarea><br><br>
+
+    <label for="lat">Latitude:</label>
+    <input type="text" id="lat" name="lat" readonly required><br><br>
+
+    <label for="lon">Longitude:</label>
+    <input type="text" id="lon" name="lon" readonly required><br><br>
+
+    <button type="submit">Add Land</button>
+</form>
+
+<div id="map" style="height: 400px; margin-top: 1rem;"></div>
+<p>Click on the map to set the location coordinates.</p>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+Uc97qFqVZ1R5YJym+u1I7dx+Qa3zX62Gm6f4kL8E=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-o9N1j7TChihQU5YsqVd4ikG/UNe00Jq7a2L+0z6bU0E=" crossorigin=""></script>
+
+<script>
+    const existingLands = {{ lands | tojson }};
+    const map = L.map('map').setView([30.3165, 78.0322], 12); // Center on Dehradun
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Add markers for existing lands
+    existingLands.forEach(land => {
+        if (land.lat && land.lon) {
+            L.marker([land.lat, land.lon]).addTo(map)
+                .bindPopup(`<strong>${land.location}</strong><br>${land.size}<br>${land.price}`);
+        }
+    });
+
+    let marker;
+
+    map.on('click', function(e) {
+        const lat = e.latlng.lat.toFixed(4);
+        const lon = e.latlng.lng.toFixed(4);
+
+        document.getElementById('lat').value = lat;
+        document.getElementById('lon').value = lon;
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+        marker = L.marker([lat, lon]).addTo(map);
+    });
+</script>
+
+{% endblock %}

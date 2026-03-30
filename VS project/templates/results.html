@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - Land Search Dehradun{% endblock %}
+
+{% block content %}
+<h2>Search Results for "{{ query }}"</h2>
+{% if results %}
+    <div id="map" style="height: 2px; margin-bottom: 1rem;"></div>
+    <ul>
+        {% for land in results %}
+        <li>
+            <h3>{{ land.location }}</h3>
+            <p><strong>Size:</strong> {{ land.size }}</p>
+            <p><strong>Price:</strong> {{ land.price }}</p>
+            <p>{{ land.description }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No lands found matching your search.</p>
+{% endif %}
+<a href="/">Back to Search</a>
+
+<link	rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-sA+Uc97qFqVZ1R5YJym+u1I7dx+Qa3zX62Gm6f4kL8E="
+      crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-o9N1j7TChihQU5YsqVd4ikG/UNe00Jq7a2L+0z6bU0E="
+        crossorigin=""></script>
+
+<script>
+    const results = {{ results | tojson }};
+    if (results.length > 0) {
+        const centerLat = results.reduce((sum, l) => sum + l.lat, 0) / results.length;
+        const centerLon = results.reduce((sum, l) => sum + l.lon, 0) / results.length;
+        const map = L.map('map').setView([centerLat, centerLon], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        results.forEach(land => {
+            if (land.lat && land.lon) {
+                L.marker([land.lat, land.lon]).addTo(map)
+                    .bindPopup(`<strong>${land.location}</strong><br>${land.size}<br>${land.price}`);
+            }
+        });
+    }
+</script>
+
+{% endblock %}
